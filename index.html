@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Briefing">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="mobile-web-app-capable" content="yes">
+<title>AI Morning Briefing</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23FAF7F2' width='100' height='100' rx='20'/><text y='.85em' x='.1em' font-size='75'>☕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#FAF7F2; --tx:#1A1A1A; --mt:#6B6156; --cd:#fff; --bd:#E8E2D9; --pl:#EDE8DF;
+  --accent:#C45D3E; --fs:14px;
+  color-scheme: light;
+}
+[data-dark] {
+  --bg:#131210; --tx:#E8E2D9; --mt:#8B7E6A; --cd:#1D1A16; --bd:#2D2923; --pl:#242018;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  font-family:'Source Sans 3',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--tx);
+  min-height:100vh; min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  overscroll-behavior-y:contain;
+}
+input,select,button{font-family:inherit}
+button{cursor:pointer;-webkit-appearance:none}
+input::placeholder{opacity:.5}
+select{-webkit-appearance:none;appearance:none}
+
+/* Animations */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fillBar{0%{width:5%}30%{width:30%}60%{width:58%}90%{width:82%}100%{width:95%}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Layout */
+.wrap{max-width:680px;margin:0 auto;padding:12px 10px}
+.anim{animation:fadeIn .4s ease}
+
+/* Progress bar */
+#readBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;background:var(--bd)}
+#readBar span{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:10;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--bd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dateTag{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;padding:3px 8px;border-radius:10px;background:var(--pl);color:var(--mt)}
+.topBtns{display:flex;gap:0;align-items:center}
+
+/* Icon buttons */
+.ib{background:none;border:none;font-size:15px;padding:5px 6px;border-radius:6px;min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;position:relative;color:var(--mt)}
+.ib.active{color:var(--accent)}
+.ib .badge{position:absolute;top:1px;right:1px;width:14px;height:14px;border-radius:50%;background:var(--accent);color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+/* Toast */
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#FAF7F2;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:200;white-space:nowrap;animation:slideIn .3s ease;display:none}
+#toast.show{display:block}
+
+/* Audio bar */
+.audioBar{position:sticky;top:40px;z-index:9;padding:7px 12px;border-bottom:1px solid;display:none}
+.audioBar.on{display:block}
+.audioBar .inner{display:flex;align-items:center;gap:8px;max-width:680px;margin:0 auto}
+.audioBar .title{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audioBar .stop{background:var(--accent);color:#fff;border:none;border-radius:14px;padding:4px 14px;font-size:12px;font-weight:600}
+
+/* Header */
+.header{text-align:center;padding:12px 12px 0}
+.header h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,40px);font-weight:900;line-height:1.1;margin-bottom:4px}
+.header h1 em{color:var(--accent);font-style:italic}
+.header .sub{font-size:12.5px;color:var(--mt);max-width:420px;margin:0 auto;line-height:1.5}
+.header .rule{height:2.5px;background:var(--tx);max-width:680px;margin:12px auto 0}
+
+/* Main btn */
+.mainBtn{display:inline-flex;align-items:center;gap:8px;background:#1A1A1A;color:#FAF7F2;border:none;padding:13px 28px;font-size:15px;font-weight:600;border-radius:50px}
+[data-dark] .mainBtn{background:#E8E2D9;color:#131210}
+
+/* Cards */
+.card{border-radius:6px;padding:13px 15px;margin-bottom:9px;background:var(--cd);border:1px solid var(--bd)}
+.card.exp{border-color:var(--accent)}
+.card.playing{background:color-mix(in srgb,#FF9900 8%,var(--cd));border-color:#FF9900}
+
+/* Urgency badges */
+.urg{font-size:8px;font-weight:800;letter-spacing:.8px;padding:2px 6px;border-radius:3px;display:inline-block}
+.urg-breaking{background:#FDECEA;color:#D32F2F}
+.urg-high{background:#FFF3E0;color:#E65100}
+.urg-medium{background:#E8F5E9;color:#2E7D6F}
+.urg-low{background:#EDE7F6;color:#5B6ABF}
+[data-dark] .urg-breaking{background:#3D1515}
+[data-dark] .urg-high{background:#3D2A10}
+[data-dark] .urg-medium{background:#15302A}
+[data-dark] .urg-low{background:#1A1A30}
+
+/* Impact box */
+.impBox{padding:10px 12px;border-radius:4px;margin-top:8px}
+.impBox.why{background:color-mix(in srgb,#C45D3E 6%,var(--bg));border:1px solid color-mix(in srgb,#C45D3E 15%,var(--bd))}
+.impBox.action{background:color-mix(in srgb,#4A8FB5 6%,var(--bg));border:1px solid color-mix(in srgb,#4A8FB5 15%,var(--bd));margin-top:6px}
+.impBox.deeper{background:var(--pl);border:1px solid var(--bd);margin-top:6px}
+
+/* Headline block */
+.headlineBlock{background:#1A1A1A;color:#FAF7F2;padding:16px 18px;border-radius:4px;margin-bottom:10px}
+.headlineBlock h2{font-family:'Playfair Display',serif;font-size:clamp(15px,3vw,20px);font-weight:700;line-height:1.3}
+
+/* Impact meter */
+.impMeter{display:flex;gap:1.5px;align-items:center}
+.impMeter .bar{width:6px;height:14px;border-radius:1.5px;background:#333}
+.impMeter .bar.on-high{background:#C45D3E}
+.impMeter .bar.on-mid{background:#FF9900}
+.impMeter .bar.on-low{background:#2E7D6F}
+
+/* Spotlight */
+.spotlight{border:2px solid #FF9900;border-radius:6px;padding:14px 16px;margin:12px 0;background:var(--cd)}
+
+/* Pills & chips */
+.pill{white-space:nowrap;padding:4px 10px;border-radius:14px;font-size:11px;font-weight:600;border:none;background:var(--pl);color:var(--mt)}
+.pill.active{background:var(--accent);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:9px;font-size:10.5px;font-weight:500;background:var(--pl);color:var(--mt)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:11px;font-size:12px;background:var(--pl);color:var(--tx)}
+.tag .x{background:none;border:none;font-size:12px;color:var(--accent);font-weight:700;cursor:pointer}
+
+/* Inputs */
+.inp{padding:8px 10px;border-radius:6px;font-size:13px;outline:none;background:var(--pl);color:var(--tx);border:1px solid var(--bd);width:100%}
+.addBtn{background:var(--accent);color:#fff;border:none;width:34px;height:34px;border-radius:6px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Outline btn */
+.oBtn{background:transparent;padding:6px 14px;font-size:12px;border-radius:50px;font-weight:500;border:1.5px solid var(--bd);color:var(--mt)}
+
+/* Labels */
+.lbl{font-size:9px;letter-spacing:2px;font-weight:700;text-transform:uppercase;color:var(--mt);margin-bottom:5px}
+
+/* Score dot */
+.sdot{width:18px;height:18px;border-radius:50%;color:#fff;font-size:9.5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-left:4px}
+
+/* Section heading */
+.sh{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--bd)}
+
+/* Spinner */
+.spinner{width:28px;height:28px;border:3px solid var(--bd);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+
+/* Feature grid */
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;max-width:480px;margin:22px auto 0}
+.feats .f{background:var(--cd);border:1px solid var(--bd);border-radius:6px;padding:9px 6px;text-align:center}
+.feats .f .ic{font-size:16px}
+.feats .f .ti{font-size:9.5px;font-weight:600;margin-top:2px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+
+/* Headlines view */
+.headline-row{display:flex;align-items:center;gap:7px;padding:9px 4px;border-bottom:1px solid var(--bd);cursor:pointer;min-height:44px}
+.headline-row .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.headline-row .ht{font-size:var(--fs);font-weight:600;flex:1;line-height:1.3}
+
+/* Quick takes */
+.qt{display:flex;gap:6px;padding:7px 0;border-bottom:1px solid var(--bd);line-height:1.55}
+.qt:last-child{border-bottom:none}
+
+/* Trending */
+.trending{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.trending .t{font-size:10.5px;padding:2px 8px;border-radius:10px;background:var(--pl);color:var(--mt)}
+
+/* Settings blocks */
+.sblock{margin-bottom:16px}
+.sblock .slbl{font-size:9px;letter-spacing:2px;font-weight:700;text-transform:uppercase;color:var(--mt);margin-bottom:6px}
+.sblock .ssub{font-size:11px;color:var(--mt);margin-bottom:6px}
+
+/* Responsive adjustments */
+@media(max-width:380px){
+  .topbar{padding:5px 6px}
+  .ib{min-width:30px;min-height:30px;font-size:14px;padding:4px}
+  .wrap{padding:10px 8px}
+}
+@media(min-width:768px){
+  .wrap{padding:16px 20px}
+  .card{padding:16px 20px}
+}
+</style>
+</head>
+<body>
+<div id="readBar" style="display:none"><span id="readFill"></span></div>
+<div id="toast"></div>
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbar">
+  <span class="dateTag" id="dateTag"></span>
+  <div class="topBtns" id="topBtns">
+    <button class="ib" id="btnListen" onclick="playAll()" style="display:none" title="Listen">🔊</button>
+    <button class="ib" id="btnShare" onclick="shareBriefing()" style="display:none" title="Share">📋</button>
+    <button class="ib" id="btnAsk" onclick="showTab('ask')" style="display:none" title="Ask AI">💬</button>
+    <button class="ib" id="btnBM" onclick="showTab('bookmarks')" title="Bookmarks">🔖<span class="badge" id="bmBadge" style="display:none">0</span></button>
+    <button class="ib" id="btnSettings" onclick="showTab('settings')" title="Settings">⚙️</button>
+    <button class="ib" onclick="toggleDark()" title="Theme" id="btnTheme">🌙</button>
+  </div>
+</div>
+
+<!-- AUDIO BAR -->
+<div class="audioBar" id="audioBar">
+  <div class="inner">
+    <span style="animation:pulse 1s ease infinite">🔊</span>
+    <span class="title" id="audioTitle">Starting...</span>
+    <button class="stop" onclick="stopAudio()">Stop</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <h1><em>AI</em> Morning Briefing</h1>
+  <p class="sub">Your 5-min plain-English AI digest — how it affects <em>your life &amp; business</em></p>
+  <div class="rule"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="wrap" id="mainContent">
+  <!-- Dynamic content injected here -->
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:10px;border-top:1px solid var(--bd)">
+  <p style="font-size:10px;color:var(--mt)">Powered by Claude AI · Works on iPhone, Android &amp; Chrome · 50+ sources</p>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   STATE & CONFIG
+   ═══════════════════════════════════════ */
+const CAT={all:{l:"All",i:"🌐",c:"#C45D3E"},business:{l:"Business",i:"🏢",c:"#2E7D6F"},consumer:{l:"Consumer",i:"📱",c:"#5B6ABF"},regulation:{l:"Policy",i:"⚖️",c:"#8B6914"},research:{l:"Research",i:"🔬",c:"#7B4BAF"},ecommerce:{l:"E-commerce",i:"🛒",c:"#D4782F"},safety:{l:"Safety",i:"🛡️",c:"#B54949"},tools:{l:"Tools",i:"⚙️",c:"#4A8FB5"}};
+const IMP={career:{i:"💼",l:"Career"},money:{i:"💰",l:"Finances"},health:{i:"🏥",l:"Health"},privacy:{i:"🔒",l:"Privacy"},daily:{i:"🏠",l:"Daily Life"},ecommerce:{i:"🛒",l:"E-commerce Biz"},amazon:{i:"📦",l:"Amazon/Marketplaces"},skills:{i:"📚",l:"Skills"},creative:{i:"🎨",l:"Creativity"},society:{i:"🌍",l:"Big Picture"}};
+const URG={breaking:{l:"BREAKING",cls:"urg-breaking"},high:{l:"HIGH IMPACT",cls:"urg-high"},medium:{l:"NOTABLE",cls:"urg-medium"},low:{l:"FYI",cls:"urg-low"}};
+const SENT={positive:{i:"🟢",l:"Positive"},negative:{i:"🔴",l:"Concerning"},neutral:{i:"🟡",l:"Neutral"},mixed:{i:"🟠",l:"Mixed"}};
+
+let S = {
+  briefing: null,
+  loading: false,
+  error: null,
+  tab: "briefing",
+  cat: "all",
+  expanded: new Set(),
+  search: "",
+  dark: false,
+  viewMode: "compact",
+  sortBy: "default",
+  fontSize: 14,
+  bookmarks: [],
+  topics: ["Amazon automation","European marketplaces","AI pricing tools"],
+  history: [],
+  playing: false,
+  audioIdx: -1,
+  askQ: "",
+  askCtx: null,
+  askAns: "",
+  askLoad: false,
+  askHist: [],
+  mode: "lite", // "lite" or "full"
+  isDemo: false,
+};
+
+/* ─── Storage ─── */
+function LS(k,f){try{const v=localStorage.getItem("aib_"+k);return v?JSON.parse(v):f}catch{return f}}
+function SS(k,v){try{localStorage.setItem("aib_"+k,JSON.stringify(v))}catch{}}
+
+/* ─── Init ─── */
+function init(){
+  S.bookmarks=LS("bm",[]);
+  S.dark=LS("dk",false);
+  S.topics=LS("tp",["Amazon automation","European marketplaces","AI pricing tools"]);
+  S.viewMode=LS("vm","compact");
+  S.history=LS("hi",[]);
+  S.fontSize=LS("fs",14);
+  S.mode=LS("md","lite");
+
+  if(S.dark)document.body.setAttribute("data-dark","");
+  document.getElementById("dateTag").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  document.documentElement.style.setProperty("--fs",S.fontSize+"px");
+  updateBMBadge();
+  render();
+
+  // Scroll tracking
+  window.addEventListener("scroll",()=>{
+    if(!S.briefing)return;
+    const d=document.documentElement;
+    const p=Math.round((d.scrollTop/Math.max(1,d.scrollHeight-d.clientHeight))*100);
+    document.getElementById("readFill").style.width=Math.min(100,Math.max(0,p))+"%";
+  },{passive:true});
+}
+
+function getGreet(){const h=new Date().getHours();return h<12?"morning":h<17?"afternoon":"evening"}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+function updateBMBadge(){
+  const b=document.getElementById("bmBadge");
+  if(S.bookmarks.length>0){b.style.display="flex";b.textContent=S.bookmarks.length}
+  else b.style.display="none";
+}
+
+function showTab(tab){
+  S.tab=S.tab===tab?"briefing":tab;
+  ["btnBM","btnSettings","btnAsk"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.remove("active");
+  });
+  if(S.tab==="bookmarks")document.getElementById("btnBM").classList.add("active");
+  if(S.tab==="settings")document.getElementById("btnSettings").classList.add("active");
+  if(S.tab==="ask"&&document.getElementById("btnAsk"))document.getElementById("btnAsk").classList.add("active");
+  render();
+}
+
+function toggleDark(){
+  S.dark=!S.dark;
+  SS("dk",S.dark);
+  if(S.dark){document.body.setAttribute("data-dark","");document.getElementById("btnTheme").textContent="☀️";document.querySelector('meta[name="theme-color"]').content="#131210"}
+  else{document.body.removeAttribute("data-dark");document.getElementById("btnTheme").textContent="🌙";document.querySelector('meta[name="theme-color"]').content="#FAF7F2"}
+}
+
+function esc(s){if(!s)return"";const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+
+/* ═══════════════════════════════════════
+   BRIEFING FETCH
+   ═══════════════════════════════════════ */
+const PROMPT=()=>`You are an AI news analyst writing a comprehensive 5-minute morning briefing. Reader: Riza — E-commerce Manager, €30M GMV, 25+ European marketplaces (Amazon Vendor/Seller Central, Kaufland, Otto, Cdiscount), runs Amazon consulting business, based in Vienna.
+
+RULES: Plain conversational English. NO jargon (explain tech terms in parentheses). Be specific about real-world impact. 3-4 sentence summaries. Use "might"/"could" for speculation. Include sources.
+
+Respond ONLY with valid JSON (no markdown, no backticks):
+{
+  "greeting":"Good ${getGreet()} greeting",
+  "headline":"Punchy sentence on today's biggest AI theme",
+  "market_pulse":"1-2 sentences on AI market/investment trends",
+  "impact_score":7,
+  "impact_score_reason":"1 sentence (1-10 scale)",
+  "stories":[{"title":"Plain-English headline","summary":"3-4 sentences","category":"business|consumer|regulation|research|ecommerce|safety|tools","impact_area":"career|money|health|privacy|daily|ecommerce|amazon|skills|creative|society","urgency":"breaking|high|medium|low","sentiment":"positive|negative|neutral|mixed","read_time_seconds":30,"why_it_matters":"2-3 sentences","action_item":"Concrete action","deeper_context":"2-3 sentences extra background","source":"Source name","related_topics":["t1","t2"]}],
+  "ecommerce_spotlight":{"title":"...","detail":"3-4 sentences","opportunity":"Specific opportunity","risk_level":"low|medium|high"},
+  "quick_takes":[{"text":"1-liner","category":"..."}],
+  "tool_of_the_day":{"name":"...","what_it_does":"1 sentence","who_its_for":"...","pricing":"Free/Freemium/Paid","use_case":"Example"},
+  "number_of_the_day":{"number":"$2.5B","context":"1 sentence"},
+  "trending_themes":["t1","t2","t3","t4"],
+  "bottom_line":"2-3 sentence takeaway",
+  "look_ahead":"1-2 sentences on what's coming"
+}
+
+Return ${S.mode==="lite"?"5-6 stories and 3-4":"8-10 stories and 5-6"} quick takes.`;
+
+/* ─── Demo Mode (for portfolio / GitHub Pages) ─── */
+/* Detects when the app is NOT running inside Claude's runtime (where the
+   keyless API call works). On a normal host like github.io, the live API
+   call can't succeed, so we serve a baked-in sample briefing instead. */
+function isClaudeRuntime(){
+  try{
+    const h=location.hostname;
+    return h.includes("claude")||h.includes("anthropic")||h.includes("usercontent");
+  }catch{return false}
+}
+
+const DEMO_BRIEFING={
+  greeting:"Good morning, Riza. Coffee's brewing and the AI world has been busy.",
+  headline:"AI agents move from demos to real workflows as the big labs race to ship tools that act, not just answer.",
+  market_pulse:"AI infrastructure spending keeps climbing while attention shifts from raw model size to agents that can complete multi-step tasks on their own. For online retail, the practical story is automation creeping into listing, pricing, and customer service.",
+  impact_score:7,
+  impact_score_reason:"Several updates land directly in e-commerce operations, though nothing forces an immediate change today.",
+  stories:[
+    {title:"New AI agents can now browse and complete tasks across multiple apps",summary:"The latest assistant tools can click through websites, fill forms, and chain several steps together without a human at each stage. Early reviews say they handle simple repetitive work well but still need supervision for anything high-stakes. Think of it as a junior assistant that's fast but needs checking.",category:"tools",impact_area:"ecommerce",urgency:"high",sentiment:"positive",why_it_matters:"A lot of marketplace admin work (pulling reports, updating listings, checking competitor prices) is exactly the repetitive multi-step stuff these agents target. Getting comfortable with them early is a real edge for a consulting practice.",action_item:"Pick one boring weekly task and test whether an agent can draft it for you. Keep a human review step.",source:"Tech press roundup",related_topics:["AI agents","automation","workflows"]},
+    {title:"EU AI Act enforcement timelines come into sharper focus",summary:"Regulators clarified which AI uses get the most scrutiny and roughly when the rules bite. Most everyday business tools fall into lighter categories, but anything touching profiling or automated decisions gets more attention. The headline: documentation and transparency matter more than before.",category:"regulation",impact_area:"society",urgency:"medium",sentiment:"neutral",why_it_matters:"For anyone selling into the EU and using AI for pricing or ad targeting, keeping a simple record of which tools you use and why will save headaches later.",action_item:"Start a one-page log of the AI tools you use in client work and what data they touch.",source:"EU policy coverage",related_topics:["EU AI Act","compliance","regulation"]},
+    {title:"Amazon expands AI listing and advertising tools for sellers",summary:"New features help generate product copy, suggest keywords, and adjust ad bids automatically. The tools aim to lower the skill barrier for smaller sellers. Results vary by category, and the automatic bidding still needs a careful eye to avoid overspending.",category:"ecommerce",impact_area:"amazon",urgency:"high",sentiment:"mixed",why_it_matters:"This is squarely in your lane. Clients will ask whether to trust these tools. Knowing where they help and where they waste budget is exactly the advice they pay for.",action_item:"Run the auto-generated copy on one low-risk SKU and compare against your manual version.",source:"Seller news",related_topics:["Amazon","PPC","listings"]},
+    {title:"A major model gets cheaper, making AI features affordable at scale",summary:"A price cut on a widely used model means building AI into apps and workflows costs noticeably less than a few months ago. For small projects and prototypes, the math now works where it didn't before. Expect more small tools to bake in AI quietly.",category:"business",impact_area:"money",urgency:"medium",sentiment:"positive",why_it_matters:"Cheaper models lower the cost of the little internal tools you build. Side projects and client automations get more viable.",action_item:"Revisit any idea you shelved for cost reasons and re-check the numbers.",source:"Industry pricing update",related_topics:["pricing","API","scaling"]},
+    {title:"AI customer service bots get better at handling refunds and returns",summary:"Newer support bots resolve common requests like returns and order status with fewer handoffs to humans. Shoppers report mixed feelings, smooth when it works, frustrating when it loops. The best setups still route tricky cases to a person quickly.",category:"consumer",impact_area:"daily",urgency:"low",sentiment:"mixed",why_it_matters:"Returns handling is a real cost center for marketplace sellers. Better automation here can protect margins if it's set up to escalate cleanly.",action_item:"Map which customer questions are safe to automate versus which need a human.",source:"Retail tech",related_topics:["customer service","returns","automation"]},
+    {title:"Open-source AI models close the gap with paid ones for everyday tasks",summary:"Free, openly available models are now good enough for many routine jobs like summarizing and drafting. They need more setup than paid services but give full control and no per-use fee. For privacy-sensitive or high-volume work, that trade can be worth it.",category:"research",impact_area:"skills",urgency:"low",sentiment:"positive",why_it_matters:"For high-volume, repetitive tasks where data privacy matters, open models can cut costs. Worth knowing the option exists when advising clients.",action_item:"Bookmark one open model to test next time a privacy question comes up.",source:"Developer community",related_topics:["open source","privacy","models"]}
+  ],
+  ecommerce_spotlight:{title:"Automated pricing tools are getting aggressive",detail:"A wave of AI pricing tools now adjust prices in near real time based on competitors and demand. They can protect the Buy Box and react faster than a human, but left unchecked they can also start price wars or undercut your own margin. The sellers winning with them set firm floor prices and review the logic weekly.",opportunity:"Offer clients a 'pricing tool audit': check their floor rules, guardrails, and whether the automation is actually helping or quietly eroding margin."},
+  quick_takes:[
+    {text:"A new AI note-taking tool that joins your calls and writes summaries is trending with consultants.",category:"tools"},
+    {text:"Several brands report AI-written product descriptions lifting conversion when paired with human editing.",category:"ecommerce"},
+    {text:"Voice assistants are getting more natural, with fewer awkward pauses in back-and-forth.",category:"consumer"},
+    {text:"Investors poured fresh money into AI logistics startups focused on warehouse robotics.",category:"business"}
+  ],
+  tool_of_the_day:{name:"An AI spreadsheet assistant",what_it_does:"Lets you ask plain-English questions about a spreadsheet and get formulas, charts, and cleanup done for you.",who_its_for:"Anyone wrangling marketplace reports",pricing:"Free tier, paid for heavy use"},
+  trending_themes:["AI agents","automated pricing","EU AI Act"],
+  bottom_line:"The theme this week is AI that does things rather than just talks. For your work, the highest-value move is getting hands-on with one agent or automation now, so when clients ask, you're speaking from experience, not headlines.",
+  look_ahead:"Watch for more marketplace platforms baking AI directly into seller dashboards over the coming weeks."
+};
+
+function loadDemo(){
+  S.loading=true;S.error=null;S.briefing=null;S.expanded=new Set();S.tab="briefing";S.search="";
+  stopAudio();
+  document.getElementById("readBar").style.display="none";
+  render();
+  const msgs=["☕ Loading sample briefing...","📰 (Demo mode — sample data)","✍️ Almost there..."];
+  let idx=0;
+  const iv=setInterval(()=>{idx=Math.min(idx+1,msgs.length-1);const el=document.getElementById("loadMsg");if(el)el.textContent=msgs[idx]},700);
+  setTimeout(()=>{
+    clearInterval(iv);
+    S.briefing=JSON.parse(JSON.stringify(DEMO_BRIEFING));
+    S.isDemo=true;
+    S.loading=false;
+    document.getElementById("readBar").style.display="block";
+    ["btnListen","btnShare","btnAsk"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=""});
+    render();
+  },2100);
+}
+
+async function fetchBriefing(){
+  // On non-Claude hosts (e.g. GitHub Pages) the keyless API call can't work,
+  // so go straight to the demo so visitors see a working app.
+  if(!isClaudeRuntime()){loadDemo();return;}
+  S.isDemo=false;
+  S.loading=true;S.error=null;S.briefing=null;S.expanded=new Set();S.tab="briefing";S.search="";
+  stopAudio();
+  document.getElementById("readBar").style.display="none";
+  render();
+
+  const msgs=S.mode==="lite"
+    ?["☕ Scanning top AI news...","📰 Reading today's highlights...","🛒 Checking e-commerce AI updates...","🗣️ Translating to plain English...","✍️ Compiling your briefing..."]
+    :["☕ Scanning AI news worldwide...","📡 Checking 50+ publications...","🛒 E-commerce & marketplace AI...","📰 Reading top stories...","🔬 Research & breakthroughs...","⚖️ Policy & regulation...","🗣️ Translating to plain English...","🎯 Analyzing impact...","📊 Scoring urgency & sentiment...","✍️ Compiling briefing..."];
+  let idx=0;
+  const iv=setInterval(()=>{idx=Math.min(idx+1,msgs.length-1);const el=document.getElementById("loadMsg");if(el)el.textContent=msgs[idx]},2800);
+
+  try{
+    const topicStr=S.topics.length?`\nAlso search for: ${S.topics.join(", ")}`:"";
+    const isLite=S.mode==="lite";
+    const userMsg=isLite
+      ?`Search for today's top AI news. Do 2 broad searches covering: major AI launches, business impact, e-commerce/Amazon AI, and regulation. Keep it concise.${topicStr}\n\nCompile the full JSON briefing with 5-6 stories and 3-4 quick takes.`
+      :`Search for today's most important AI news. Cover ALL angles:
+1. Major AI product launches/updates (ChatGPT, Claude, Gemini, Grok, Copilot, etc.)
+2. AI regulation — EU AI Act, US policy, global governance
+3. AI in business — enterprise, workplace, hiring/layoffs
+4. AI safety, alignment, ethics
+5. AI breakthroughs in science, medicine, climate
+6. AI consumer tools & apps
+7. AI in e-commerce — Amazon AI, marketplace automation, AI pricing/listing/ad tools
+8. AI investments, IPOs, funding, stocks, M&A
+9. AI open source — new models, frameworks
+10. AI hardware — chips, GPUs, edge, data centers, robotics
+
+Do 6+ distinct searches.${topicStr}
+
+Compile the full JSON briefing.`;
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:isLite?2048:4096,system:PROMPT(),
+        tools:[{type:"web_search_20250305",name:"web_search"}],
+        messages:[{role:"user",content:userMsg}],
+      }),
+    });
+    clearInterval(iv);
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||"API error");
+    const text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    const match=text.match(/\{[\s\S]*\}/);
+    if(!match)throw new Error("Could not parse response");
+    S.briefing=JSON.parse(match[0]);
+
+    // Save history
+    const entry={date:new Date().toISOString(),headline:S.briefing.headline,count:S.briefing.stories?.length||0,score:S.briefing.impact_score};
+    S.history=[entry,...S.history].slice(0,30);
+    SS("hi",S.history);
+
+    // Show controls
+    document.getElementById("readBar").style.display="block";
+    ["btnListen","btnShare","btnAsk"].forEach(id=>document.getElementById(id).style.display="");
+  }catch(err){
+    clearInterval(iv);
+    S.error=err.message||"Something went wrong";
+  }finally{
+    S.loading=false;
+    render();
+  }
+}
+
+/* ═══════════════════════════════════════
+   FILTERING & SORTING
+   ═══════════════════════════════════════ */
+function getFiltered(){
+  let s=S.briefing?.stories||[];
+  if(S.cat!=="all")s=s.filter(x=>x.category===S.cat);
+  if(S.search.trim()){
+    const q=S.search.toLowerCase();
+    s=s.filter(x=>x.title.toLowerCase().includes(q)||x.summary.toLowerCase().includes(q)||x.source?.toLowerCase().includes(q));
+  }
+  if(S.sortBy==="urgency"){const o={breaking:0,high:1,medium:2,low:3};s=[...s].sort((a,b)=>(o[a.urgency]??3)-(o[b.urgency]??3))}
+  else if(S.sortBy==="sentiment"){const o={negative:0,mixed:1,neutral:2,positive:3};s=[...s].sort((a,b)=>(o[a.sentiment]??2)-(o[b.sentiment]??2))}
+  return s;
+}
+
+/* ═══════════════════════════════════════
+   BOOKMARKS
+   ═══════════════════════════════════════ */
+function toggleBM(idx){
+  const stories=getFiltered();
+  const story=stories[idx];if(!story)return;
+  const has=S.bookmarks.find(b=>b.title===story.title);
+  S.bookmarks=has?S.bookmarks.filter(b=>b.title!==story.title):[...S.bookmarks,{...story,savedAt:new Date().toISOString()}];
+  S.bookmarks=S.bookmarks.slice(0,100);
+  SS("bm",S.bookmarks);
+  updateBMBadge();
+  toast(has?"Removed":"✅ Saved");
+  render();
+}
+function removeBM(idx){
+  S.bookmarks.splice(idx,1);
+  SS("bm",S.bookmarks);
+  updateBMBadge();
+  render();
+}
+
+/* ═══════════════════════════════════════
+   AUDIO
+   ═══════════════════════════════════════ */
+function stopAudio(){try{speechSynthesis?.cancel()}catch{}S.playing=false;S.audioIdx=-1;document.getElementById("audioBar").classList.remove("on");document.getElementById("btnListen").textContent="🔊"}
+function playAll(){
+  if(S.playing)return stopAudio();
+  if(!S.briefing||!window.speechSynthesis)return;
+  const stories=getFiltered();
+  let idx=0;
+  S.playing=true;
+  document.getElementById("audioBar").classList.add("on");
+  document.getElementById("btnListen").textContent="⏸";
+
+  const next=()=>{
+    if(idx>=stories.length){stopAudio();return}
+    S.audioIdx=idx;
+    document.getElementById("audioTitle").textContent=stories[idx].title;
+    const u=new SpeechSynthesisUtterance(`${stories[idx].title}. ${stories[idx].summary}. Why it matters: ${stories[idx].why_it_matters}`);
+    u.rate=0.93;u.onend=()=>{idx++;next()};u.onerror=()=>{idx++;next()};
+    speechSynthesis.speak(u);
+  };
+  const intro=new SpeechSynthesisUtterance(`${S.briefing.greeting}. ${S.briefing.headline}`);
+  intro.rate=0.93;intro.onend=next;
+  document.getElementById("audioTitle").textContent="Introduction...";
+  speechSynthesis.speak(intro);
+}
+
+/* ═══════════════════════════════════════
+   ASK AI
+   ═══════════════════════════════════════ */
+async function askAI(){
+  const q=document.getElementById("askInput")?.value?.trim();
+  if(!q)return;
+  S.askQ=q;S.askLoad=true;S.askAns="";
+  render();
+  // Demo mode: no live API, so return a friendly canned answer.
+  if(S.isDemo||!isClaudeRuntime()){
+    setTimeout(()=>{
+      S.askAns="(Demo mode) In the live version, this answers your question using Claude with real-time web search, focused on what it means for your e-commerce work. Run it inside Claude to ask anything about a story and get a researched reply.";
+      S.askHist=[...S.askHist,{q,a:S.askAns,story:S.askCtx?.title||"General"}].slice(-20);
+      S.askLoad=false;render();
+    },900);
+    return;
+  }
+  const ctx=S.askCtx
+    ?`Story: "${S.askCtx.title}". Summary: ${S.askCtx.summary}. Impact: ${S.askCtx.why_it_matters}.`
+    :`Today's AI briefing: "${S.briefing?.headline||""}"`;
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:1000,
+        system:"You're a helpful AI news analyst. Answer in plain non-technical English. Keep answers concise (3-6 sentences). Focus on practical implications for an e-commerce professional managing European marketplaces.",
+        tools:[{type:"web_search_20250305",name:"web_search"}],
+        messages:[{role:"user",content:`${ctx}\n\nQuestion: ${q}`}],
+      }),
+    });
+    const data=await r.json();
+    if(data.error)throw new Error(data.error.message);
+    S.askAns=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    S.askHist=[...S.askHist,{q,a:S.askAns,story:S.askCtx?.title||"General"}].slice(-20);
+  }catch(err){S.askAns="Couldn't get an answer: "+(err.message||"")}
+  finally{S.askLoad=false;render()}
+}
+
+function setAskCtx(idx){
+  S.askCtx=idx===null?null:S.briefing.stories[idx];
+  render();
+}
+
+/* ═══════════════════════════════════════
+   SHARE
+   ═══════════════════════════════════════ */
+async function shareBriefing(){
+  if(!S.briefing)return;
+  const text=`🤖 AI Morning Briefing — ${new Date().toLocaleDateString()}\n\n📰 ${S.briefing.headline}\n📊 Impact: ${S.briefing.impact_score}/10\n\n`+
+    (S.briefing.stories||[]).map((s,i)=>`${i+1}. [${URG[s.urgency]?.l||""}] ${s.title}\n   ${s.summary}\n   🎯 ${s.why_it_matters}\n   ⚡ ${s.action_item}\n`).join("\n")+
+    `\n📌 ${S.briefing.bottom_line}`;
+
+  if(navigator.share){try{await navigator.share({title:"AI Morning Briefing",text});toast("✅ Shared!");return}catch{}}
+  try{await navigator.clipboard.writeText(text);toast("✅ Copied!")}catch{toast("⚠️ Couldn't copy")}
+}
+
+/* ═══════════════════════════════════════
+   SETTINGS
+   ═══════════════════════════════════════ */
+function setViewMode(m){S.viewMode=m;SS("vm",m);render()}
+function setMode(m){S.mode=m;SS("md",m);render()}
+function setSort(v){S.sortBy=v;render()}
+function setCat(c){S.cat=c;render()}
+function setFS(delta){S.fontSize=Math.max(11,Math.min(20,S.fontSize+delta));SS("fs",S.fontSize);document.documentElement.style.setProperty("--fs",S.fontSize+"px");render()}
+function addTopic(){
+  const inp=document.getElementById("topicInput");
+  if(!inp||!inp.value.trim())return;
+  S.topics=[...S.topics,inp.value.trim()];
+  SS("tp",S.topics);inp.value="";render();
+}
+function removeTopic(i){S.topics.splice(i,1);SS("tp",S.topics);render()}
+
+function toggleExp(i){
+  S.expanded.has(i)?S.expanded.delete(i):S.expanded.add(i);
+  render();
+}
+function expandAll(){
+  if(!S.briefing?.stories)return;
+  S.expanded=new Set(S.briefing.stories.map((_,i)=>i));
+  render();
+}
+function collapseAll(){S.expanded=new Set();render()}
+function askFromStory(i){S.askCtx=getFiltered()[i];S.tab="ask";S.askQ="";S.askAns="";render()}
+
+/* ═══════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════ */
+function render(){
+  const mc=document.getElementById("mainContent");
+  const F=S.fontSize;
+
+  if(S.tab==="bookmarks"){mc.innerHTML=renderBookmarks(F);return}
+  if(S.tab==="settings"){mc.innerHTML=renderSettings(F);return}
+  if(S.tab==="ask"){mc.innerHTML=renderAsk(F);return}
+
+  // Briefing tab
+  if(!S.briefing&&!S.loading&&!S.error){mc.innerHTML=renderWelcome();return}
+  if(S.loading){mc.innerHTML=renderLoading();return}
+  if(S.error){mc.innerHTML=renderError();return}
+  if(S.briefing){mc.innerHTML=renderBriefing(F);return}
+}
+
+function renderWelcome(){
+  return `<div style="text-align:center;padding:28px 6px" class="anim">
+    <div style="font-size:42px;margin-bottom:6px">☕</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:6px">Good ${getGreet()}, Riza</h2>
+    <p style="font-size:13.5px;line-height:1.65;color:var(--mt);max-width:420px;margin:0 auto 18px">
+      I'll scan 50+ sources, translate every story to plain English, score it for impact, and tell you exactly what to do — all personalized for your e-commerce business.
+    </p>
+    <button class="mainBtn" onclick="fetchBriefing()">📰 Get Today's Briefing</button>
+    <div style="margin-top:10px">
+      <button onclick="loadDemo()" style="background:none;border:none;color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;padding:6px">▶ View sample briefing (demo)</button>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <button class="pill ${S.mode==="lite"?"active":""}" onclick="setMode('lite')">⚡ Lite (faster, less API)</button>
+      <button class="pill ${S.mode==="full"?"active":""}" onclick="setMode('full')">📰 Full (more stories)</button>
+    </div>
+    <p style="font-size:11px;color:var(--mt);margin-top:6px">${S.mode==="lite"?"Lite: 2 searches, 5-6 stories, ~10-15 sec":"Full: 6+ searches, 8-10 stories, ~20-30 sec"}</p>
+    <div class="feats">
+      ${[["🔍","50+ Sources"],["🗣️","Plain English"],["📊","Impact Score"],["🛒","E-commerce"],["💬","Ask Follow-ups"],["🔊","Listen Mode"],["🔖","Bookmarks"],["📈","Sentiment"],["📋","Share/Export"],["🔎","Search"],["🌙","Dark Mode"],["🔤","Font Size"],["📅","History"],["⚙️","Custom Topics"],["📱","Mobile PWA"],["🧰","Tool of Day"]].map(([i,t])=>`<div class="f"><div class="ic">${i}</div><div class="ti">${t}</div></div>`).join("")}
+    </div>
+    <p style="font-size:11px;color:var(--mt);margin-top:16px;line-height:1.6;max-width:380px;margin-left:auto;margin-right:auto">
+      📱 <strong>iPhone:</strong> Tap Share → Add to Home Screen<br>
+      💻 <strong>Chrome:</strong> Bookmark this page for quick access
+    </p>
+  </div>`;
+}
+
+function renderLoading(){
+  return `<div style="text-align:center;padding:40px 12px" class="anim">
+    <div class="spinner"></div>
+    <p id="loadMsg" style="font-size:13.5px;color:var(--mt);animation:pulse 2s ease infinite;margin-bottom:12px">☕ Scanning AI news worldwide...</p>
+    <div style="height:3px;background:var(--bd);border-radius:4px;max-width:220px;margin:0 auto;overflow:hidden">
+      <div style="height:100%;background:var(--accent);border-radius:4px;animation:fillBar 28s ease forwards"></div>
+    </div>
+    <p style="font-size:11px;color:var(--mt);margin-top:10px;opacity:.6">~${S.mode==="lite"?"10-15":"20-30"} seconds...</p>
+  </div>`;
+}
+
+function renderError(){
+  return `<div style="text-align:center;padding:30px 12px" class="anim">
+    <div style="font-size:28px;margin-bottom:8px">⚠️</div>
+    <p style="font-size:14px;color:#B54949;margin-bottom:14px;line-height:1.6">${esc(S.error)}</p>
+    <button class="mainBtn" onclick="fetchBriefing()">Try Again</button>
+  </div>`;
+}
+
+function renderBookmarks(F){
+  return `<div class="anim">
+    <h2 class="sh">🔖 Saved Stories (${S.bookmarks.length})</h2>
+    ${S.bookmarks.length===0?`<p style="font-size:13px;color:var(--mt);text-align:center;padding:16px">No saved stories. Tap ☆ on any story.</p>`:
+      S.bookmarks.map((b,i)=>`<div class="card" style="display:flex;gap:8px">
+        <div style="flex:1">
+          <div style="font-size:${F-1}px;font-weight:600">${esc(b.title)}</div>
+          <div style="font-size:${F-3}px;color:var(--mt)">${IMP[b.impact_area]?.i||""} ${IMP[b.impact_area]?.l||""} · ${SENT[b.sentiment]?.i||""}</div>
+          <p style="font-size:${F-2}px;color:var(--mt);margin-top:3px;line-height:1.5">${esc(b.why_it_matters)}</p>
+        </div>
+        <button class="ib" onclick="removeBM(${i})" style="color:var(--accent)">✕</button>
+      </div>`).join("")}
+    <button class="oBtn" onclick="showTab('briefing')" style="margin-top:8px">← Back</button>
+  </div>`;
+}
+
+function renderSettings(F){
+  return `<div class="anim">
+    <h2 class="sh">⚙️ Settings</h2>
+    <div class="sblock">
+      <div class="slbl">BRIEFING MODE</div>
+      <div class="ssub">Lite uses fewer API calls — less likely to hit rate limits</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="pill ${S.mode==="lite"?"active":""}" onclick="setMode('lite')">⚡ Lite (2 searches, 5-6 stories)</button>
+        <button class="pill ${S.mode==="full"?"active":""}" onclick="setMode('full')">📰 Full (6+ searches, 8-10 stories)</button>
+      </div>
+    </div>
+    <div class="sblock">
+      <div class="slbl">VIEW MODE</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${[["full","📖 Full"],["compact","📋 Compact"],["headlines","📝 Headlines"]].map(([k,l])=>
+          `<button class="pill ${S.viewMode===k?"active":""}" onclick="setViewMode('${k}')">${l}</button>`
+        ).join("")}
+      </div>
+    </div>
+    <div class="sblock">
+      <div class="slbl">FONT SIZE</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="pill" onclick="setFS(-1)" style="font-size:16px;padding:4px 14px">A-</button>
+        <span style="font-size:13px;color:var(--mt);min-width:30px;text-align:center">${S.fontSize}px</span>
+        <button class="pill" onclick="setFS(1)" style="font-size:16px;padding:4px 14px">A+</button>
+      </div>
+    </div>
+    <div class="sblock">
+      <div class="slbl">WATCH TOPICS</div>
+      <div class="ssub">AI news about these gets priority</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">
+        ${S.topics.map((t,i)=>`<span class="tag">${esc(t)}<button class="x" onclick="removeTopic(${i})">✕</button></span>`).join("")}
+        ${S.topics.length===0?`<span style="font-size:12px;color:var(--mt)">None — add topics below</span>`:""}
+      </div>
+      <div style="display:flex;gap:5px">
+        <input class="inp" id="topicInput" placeholder="Add topic..." onkeydown="if(event.key==='Enter')addTopic()" style="flex:1">
+        <button class="addBtn" onclick="addTopic()">+</button>
+      </div>
+    </div>
+    <div class="sblock">
+      <div class="slbl">BRIEFING HISTORY (${S.history.length})</div>
+      ${S.history.length===0?`<span style="font-size:12px;color:var(--mt)">No past briefings</span>`:
+        S.history.slice(0,10).map(h=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd);font-size:11.5px">
+          <span style="font-weight:600">${new Date(h.date).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span>
+          <span style="color:var(--mt);flex:1;margin:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.headline)}</span>
+          <span style="color:var(--mt)">${h.count}s</span>
+          ${h.score?`<span class="sdot" style="background:${h.score>=7?"#C45D3E":h.score>=4?"#FF9900":"#2E7D6F"}">${h.score}</span>`:""}
+        </div>`).join("")}
+    </div>
+    <div class="sblock">
+      <div class="slbl">HOW TO INSTALL</div>
+      <p style="font-size:12px;color:var(--mt);line-height:1.6">
+        📱 <strong>iPhone:</strong> Tap the Share button → "Add to Home Screen"<br>
+        🤖 <strong>Android:</strong> Tap ⋮ menu → "Add to Home screen"<br>
+        💻 <strong>Chrome:</strong> Bookmark this page or install as app<br><br>
+        Opens like a native app — no app store needed.
+      </p>
+    </div>
+    <button class="oBtn" onclick="showTab('briefing')" style="margin-top:8px">← Back</button>
+  </div>`;
+}
+
+function renderAsk(F){
+  const stories=S.briefing?.stories||[];
+  return `<div class="anim">
+    <h2 class="sh">💬 Ask About Any Story</h2>
+    <p style="font-size:${F-2}px;color:var(--mt);margin-bottom:10px;line-height:1.5">
+      Follow-up questions answered with live web search. Pick a story for context or ask generally.
+    </p>
+    ${stories.length?`<div style="margin-bottom:10px">
+      <div class="lbl">CONTEXT</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="pill ${!S.askCtx?"active":""}" onclick="setAskCtx(null)">🌐 General</button>
+        ${stories.map((s,i)=>`<button class="pill ${S.askCtx?.title===s.title?"active":""}" onclick="setAskCtx(${i})">${esc(s.title.slice(0,25))}...</button>`).join("")}
+      </div>
+    </div>`:""}
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      <input class="inp" id="askInput" placeholder="e.g., How will this affect Amazon sellers?" value="${esc(S.askQ)}" onkeydown="if(event.key==='Enter')askAI()" style="flex:1;font-size:${F-1}px">
+      <button class="addBtn" onclick="askAI()" ${S.askLoad?"disabled":""}>${S.askLoad?"...":"→"}</button>
+    </div>
+    ${S.askLoad?`<div style="text-align:center;padding:16px"><div class="spinner"></div><p style="font-size:${F-2}px;color:var(--mt)">Searching & thinking...</p></div>`:""}
+    ${S.askAns&&!S.askLoad?`<div class="card" style="background:color-mix(in srgb,#2E7D6F 5%,var(--bg));border:1px solid color-mix(in srgb,#2E7D6F 15%,var(--bd))">
+      <div style="font-size:${F-2}px;font-weight:700;color:#2E7D6F;margin-bottom:5px">🤖 Answer</div>
+      <p style="font-size:${F-1}px;line-height:1.65;white-space:pre-wrap">${esc(S.askAns)}</p>
+    </div>`:""}
+    ${S.askHist.length?`<div style="margin-top:14px"><div class="lbl">PREVIOUS QUESTIONS</div>
+      ${S.askHist.slice().reverse().slice(0,5).map(h=>`<div class="card" style="padding:9px 12px">
+        <div style="font-size:${F-3}px;color:var(--mt)">Re: ${esc(h.story)}</div>
+        <div style="font-size:${F-2}px;font-weight:600">Q: ${esc(h.q)}</div>
+        <div style="font-size:${F-3}px;color:var(--mt);line-height:1.45;margin-top:2px">A: ${esc(h.a.slice(0,180))}...</div>
+      </div>`).join("")}
+    </div>`:""}
+    <button class="oBtn" onclick="showTab('briefing')" style="margin-top:8px">← Back</button>
+  </div>`;
+}
+
+function renderBriefing(F){
+  const b=S.briefing;
+  const filtered=getFiltered();
+  const allStories=b.stories||[];
+  const sents={positive:0,negative:0,neutral:0,mixed:0};
+  allStories.forEach(s=>{if(sents[s.sentiment]!==undefined)sents[s.sentiment]++});
+  const totalTime=allStories.reduce((a,s)=>a+(s.read_time_seconds||30),0);
+
+  let html=`<div class="anim">`;
+
+  // Demo banner
+  if(S.isDemo){
+    html+=`<div style="display:flex;align-items:center;gap:8px;background:#FFF8E1;border:1px solid #FFE082;color:#8B6914;padding:9px 12px;border-radius:6px;margin-bottom:10px;font-size:12px;line-height:1.4">
+      <span style="font-size:16px">🎬</span>
+      <span><strong>Demo mode.</strong> This is sample data so you can explore the interface. The live version pulls real AI news through Claude's web search.</span>
+    </div>`;
+  }
+
+  // Greeting
+  html+=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:10px">
+    <p style="font-size:${F-1}px;font-style:italic;font-family:'Playfair Display',serif;color:var(--mt)">${esc(b.greeting)}</p>
+    <span style="font-size:11px;background:var(--pl);color:var(--mt);padding:2px 8px;border-radius:10px">📊 ${allStories.length} stories · ⏱️ ~${Math.ceil(totalTime/60)} min</span>
+  </div>`;
+
+  // Headline + Impact
+  html+=`<div class="headlineBlock">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+      <span style="font-size:9px;letter-spacing:2px;color:#C45D3E;font-weight:700">TODAY'S BIG PICTURE</span>
+      ${b.impact_score!=null?`<div style="display:flex;align-items:center;gap:4px">
+        <span style="font-size:9px;color:#888;letter-spacing:1px">IMPACT</span>
+        <div class="impMeter">${Array.from({length:10}).map((_,i)=>`<div class="bar ${i<b.impact_score?(b.impact_score>=8?"on-high":b.impact_score>=5?"on-mid":"on-low"):""}"></div>`).join("")}</div>
+        <span style="font-size:13px;font-weight:700">${b.impact_score}/10</span>
+      </div>`:""}
+    </div>
+    <h2>${esc(b.headline)}</h2>
+    ${b.impact_score_reason?`<p style="font-size:11px;color:#AAA;margin-top:5px">${esc(b.impact_score_reason)}</p>`:""}
+  </div>`;
+
+  // Market Pulse + Number of Day
+  html+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">`;
+  if(b.market_pulse) html+=`<div style="flex:1 1 260px;display:flex;gap:8px;padding:9px 12px;background:var(--cd);border:1px solid var(--bd);border-radius:4px">
+    <span style="font-size:16px">📈</span>
+    <div><div style="font-size:8.5px;letter-spacing:1.5px;color:var(--mt);font-weight:700;margin-bottom:1px">MARKET PULSE</div>
+    <div style="font-size:${F-2}px;line-height:1.45">${esc(b.market_pulse)}</div></div>
+  </div>`;
+  if(b.number_of_the_day) html+=`<div style="flex:0 1 auto;padding:9px 12px;background:var(--cd);border:1px solid var(--bd);border-radius:4px;text-align:center;min-width:120px">
+    <div style="font-size:8.5px;letter-spacing:1.5px;color:var(--mt);font-weight:700;margin-bottom:2px"># OF THE DAY</div>
+    <div style="font-size:18px;font-weight:800;color:#C45D3E">${esc(b.number_of_the_day.number)}</div>
+    <div style="font-size:10.5px;color:var(--mt);line-height:1.35;margin-top:2px">${esc(b.number_of_the_day.context)}</div>
+  </div>`;
+  html+=`</div>`;
+
+  // Sentiment summary
+  html+=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+    <span style="font-size:9px;color:var(--mt);font-weight:700;letter-spacing:1.5px">MOOD:</span>
+    ${Object.entries(sents).filter(([,v])=>v>0).map(([k,v])=>`<span style="font-size:12px">${SENT[k]?.i} ${v}</span>`).join("")}
+  </div>`;
+
+  // Trending
+  if(b.trending_themes?.length) html+=`<div class="trending">
+    <span style="font-size:9px;color:var(--mt);font-weight:700;letter-spacing:1.5px">TRENDING:</span>
+    ${b.trending_themes.map(t=>`<span class="t">#${esc(t)}</span>`).join("")}
+  </div>`;
+
+  // Search + Filter + Sort
+  html+=`<div style="margin-bottom:10px">
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input class="inp" placeholder="🔎 Search stories..." value="${esc(S.search)}" oninput="S.search=this.value;render()" style="flex:1;font-size:${F-2}px">
+      <select class="inp" onchange="setSort(this.value)" style="width:auto;font-size:11px;cursor:pointer;border-radius:6px">
+        <option value="default" ${S.sortBy==="default"?"selected":""}>Default</option>
+        <option value="urgency" ${S.sortBy==="urgency"?"selected":""}>By urgency</option>
+        <option value="sentiment" ${S.sortBy==="sentiment"?"selected":""}>By sentiment</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+      ${Object.entries(CAT).map(([k,c])=>{
+        const cnt=k==="all"?allStories.length:allStories.filter(s=>s.category===k).length;
+        if(k!=="all"&&!cnt)return"";
+        return `<button class="pill ${S.cat===k?"active":""}" onclick="setCat('${k}')" style="${S.cat===k?`background:${c.c};border:1px solid ${c.c}`:`border:1px solid var(--bd)`}">${c.i} ${c.l} (${cnt})</button>`;
+      }).join("")}
+    </div>
+    ${S.viewMode!=="headlines"?`<div style="display:flex;gap:6px">
+      <button class="oBtn" onclick="expandAll()" style="font-size:11px">Expand all</button>
+      <button class="oBtn" onclick="collapseAll()" style="font-size:11px">Collapse all</button>
+    </div>`:""}
+  </div>`;
+
+  // Stories
+  if(filtered.length===0) html+=`<p style="font-size:13px;color:var(--mt);text-align:center;padding:16px">No stories match.</p>`;
+
+  filtered.forEach((story,i)=>{
+    const imp=IMP[story.impact_area]||IMP.society;
+    const urg=URG[story.urgency]||URG.medium;
+    const sen=SENT[story.sentiment]||SENT.neutral;
+    const isExp=S.expanded.has(i)||S.viewMode==="full";
+    const isBM=S.bookmarks.some(b=>b.title===story.title);
+    const isAudio=S.playing&&S.audioIdx===i;
+
+    if(S.viewMode==="headlines"){
+      html+=`<div class="headline-row" onclick="toggleExp(${i})">
+        <span class="dot" style="background:${urg.cls==="urg-breaking"?"#D32F2F":urg.cls==="urg-high"?"#E65100":urg.cls==="urg-medium"?"#2E7D6F":"#5B6ABF"}"></span>
+        <span class="ht">${esc(story.title)}</span>
+        <span>${sen.i}</span><span>${imp.i}</span>
+        <button class="ib" onclick="event.stopPropagation();toggleBM(${i})" style="color:${isBM?"var(--accent)":"var(--mt)"}; font-size:13px">${isBM?"🔖":"☆"}</button>
+      </div>`;
+      if(isExp) html+=renderStoryExpanded(story,F);
+      return;
+    }
+
+    html+=`<div class="card ${isExp&&S.viewMode!=="full"?"exp":""} ${isAudio?"playing":""}">
+      <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:4px">
+        <span class="urg ${urg.cls}">${urg.l}</span>
+        <span style="font-size:10.5px;font-weight:600;color:${CAT[story.category]?.c||"var(--mt)"}">${CAT[story.category]?.i||""} ${CAT[story.category]?.l||""}</span>
+        <span style="font-size:10.5px">${sen.i}</span>
+        ${story.read_time_seconds?`<span style="font-size:10px;color:var(--mt)">~${Math.ceil(story.read_time_seconds/60)}m</span>`:""}
+        <div style="margin-left:auto;display:flex;gap:1px">
+          <button class="ib" onclick="askFromStory(${i})" style="font-size:13px" title="Ask about this">💬</button>
+          <button class="ib" onclick="toggleBM(${i})" style="color:${isBM?"var(--accent)":"var(--mt)"}; font-size:13px">${isBM?"🔖":"☆"}</button>
+        </div>
+      </div>
+      <h3 onclick="toggleExp(${i})" style="font-family:'Playfair Display',serif;font-size:${F+1.5}px;font-weight:700;line-height:1.3;cursor:pointer;margin-bottom:3px">${esc(story.title)}</h3>
+      <p style="font-size:${F-1}px;line-height:1.6;color:var(--mt)">${esc(story.summary)}</p>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px">
+        <span class="chip">${imp.i} ${imp.l}</span>
+        ${story.source?`<span style="font-size:10.5px;color:var(--mt);font-style:italic">via ${esc(story.source)}</span>`:""}
+      </div>
+      ${isExp?renderStoryExpanded(story,F):""}
+      ${!isExp&&S.viewMode==="compact"?`<div onclick="toggleExp(${i})" style="font-size:11px;color:var(--mt);margin-top:5px;font-style:italic;cursor:pointer;padding-top:4px">tap for impact, action & deeper context →</div>`:""}
+    </div>`;
+  });
+
+  // E-commerce Spotlight
+  if(b.ecommerce_spotlight){
+    html+=`<div class="spotlight">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:9px;letter-spacing:2px;font-weight:700;color:#FF9900">🛒 E-COMMERCE SPOTLIGHT</span>
+        ${b.ecommerce_spotlight.risk_level?`<span class="urg ${b.ecommerce_spotlight.risk_level==="high"?"urg-breaking":b.ecommerce_spotlight.risk_level==="medium"?"urg-high":"urg-medium"}">RISK: ${b.ecommerce_spotlight.risk_level.toUpperCase()}</span>`:""}
+      </div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:${F+1}px;font-weight:700;margin-bottom:4px">${esc(b.ecommerce_spotlight.title)}</h3>
+      <p style="font-size:${F-1}px;line-height:1.6;color:var(--mt);margin-bottom:8px">${esc(b.ecommerce_spotlight.detail)}</p>
+      <div style="padding:8px 11px;border-radius:4px;background:color-mix(in srgb,#FF9900 8%,var(--bg));border:1px solid color-mix(in srgb,#FF9900 20%,var(--bd));font-size:${F-2}px;line-height:1.5">
+        <span style="font-weight:700;color:#FF9900">💡 Opportunity: </span>${esc(b.ecommerce_spotlight.opportunity)}
+      </div>
+    </div>`;
+  }
+
+  // Quick Takes
+  if(b.quick_takes?.length){
+    html+=`<div style="margin-bottom:12px">
+      <div class="lbl" style="margin-bottom:6px">⚡ QUICK TAKES</div>
+      <div style="background:var(--cd);border:1px solid var(--bd);border-radius:4px;padding:2px 12px">
+        ${b.quick_takes.map(qt=>`<div class="qt" style="font-size:${F-1.5}px">
+          <span style="color:${CAT[qt.category]?.c||"#C45D3E"};font-weight:700;flex-shrink:0">${CAT[qt.category]?.i||"→"}</span>
+          <span>${esc(qt.text)}</span>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  // Tool of Day
+  if(b.tool_of_the_day){
+    html+=`<div class="card">
+      <div style="font-size:9px;letter-spacing:2px;font-weight:700;color:#4A8FB5;margin-bottom:6px">🧰 TOOL OF THE DAY</div>
+      <h4 style="font-size:${F+1}px;font-weight:700;margin-bottom:3px">${esc(b.tool_of_the_day.name)}</h4>
+      <p style="font-size:${F-2}px;color:var(--mt);line-height:1.5;margin-bottom:4px">${esc(b.tool_of_the_day.what_it_does)}</p>
+      ${b.tool_of_the_day.use_case?`<p style="font-size:${F-2}px;line-height:1.5;margin-bottom:6px;font-style:italic">💡 ${esc(b.tool_of_the_day.use_case)}</p>`:""}
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <span class="chip">👤 ${esc(b.tool_of_the_day.who_its_for)}</span>
+        <span class="chip">💵 ${esc(b.tool_of_the_day.pricing)}</span>
+      </div>
+    </div>`;
+  }
+
+  // Bottom Line
+  if(b.bottom_line){
+    html+=`<div class="headlineBlock" style="margin-bottom:8px">
+      <div style="font-size:9px;letter-spacing:2.5px;font-weight:700;color:#C45D3E;margin-bottom:6px">THE BOTTOM LINE</div>
+      <p style="font-family:'Playfair Display',serif;font-size:${F+1}px;line-height:1.6;font-style:italic">${esc(b.bottom_line)}</p>
+    </div>`;
+  }
+
+  // Look Ahead
+  if(b.look_ahead){
+    html+=`<div style="background:var(--cd);border:1px solid var(--bd);border-radius:4px;padding:9px 12px;font-size:${F-2}px;line-height:1.6;margin-bottom:12px">
+      <span style="font-weight:700">👀 Look Ahead: </span><span style="color:var(--mt)">${esc(b.look_ahead)}</span>
+    </div>`;
+  }
+
+  // Actions
+  html+=`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 0">
+    <button class="oBtn" onclick="fetchBriefing()">🔄 Refresh (${S.mode})</button>
+    <button class="oBtn" onclick="shareBriefing()">📋 Share</button>
+    <button class="oBtn" onclick="showTab('ask')">💬 Ask AI</button>
+  </div>`;
+
+  html+=`</div>`;
+  return html;
+}
+
+function renderStoryExpanded(story,F){
+  let html=`<div style="margin-top:10px;animation:fadeIn .25s ease">`;
+  html+=`<div class="impBox why">
+    <div style="font-size:${F-2}px;font-weight:700;color:#C45D3E;margin-bottom:3px">🎯 Why This Matters To You</div>
+    <p style="font-size:${F-1}px;line-height:1.6">${esc(story.why_it_matters)}</p>
+  </div>`;
+  if(story.action_item){
+    html+=`<div class="impBox action" style="font-size:${F-2}px;line-height:1.5">
+      <span style="font-weight:700;color:#4A8FB5">⚡ Action: </span>${esc(story.action_item)}
+    </div>`;
+  }
+  if(story.deeper_context){
+    html+=`<div class="impBox deeper" style="font-size:${F-2}px;line-height:1.5">
+      <span style="font-weight:700">📖 Deeper: </span>${esc(story.deeper_context)}
+    </div>`;
+  }
+  if(story.related_topics?.length){
+    html+=`<div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:6px">
+      ${story.related_topics.map(t=>`<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:var(--pl);color:var(--mt)">#${esc(t)}</span>`).join("")}
+    </div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+// Init on load
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+</script>
+</body>
+</html>
